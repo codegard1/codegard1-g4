@@ -10,16 +10,19 @@ Gatsby 4 (`676b49f`).
 
 ```bash
 nvm use            # Node 22 (see .nvmrc)
+cp .env.example .env  # Add your MONGODB_URI
 npm install
-npm run dev        # http://localhost:3000
+npm run seed:atlas # One-time seed of local posts & gallery metadata into MongoDB Atlas
+npm run dev        # http://localhost:3000 (serves SPA + /api/* middleware)
 ```
 
 Other scripts:
 
 | Script                  | What it does                                              |
 | ----------------------- | --------------------------------------------------------- |
-| `npm run build:content` | Generate `src/generated/content.json`, RSS, and sitemap   |
-| `npm run build`         | Generate production content and build `dist/` with Vite   |
+| `npm run seed:atlas`    | Upsert local blog posts & gallery metadata into Atlas     |
+| `npm run build:content` | Generate `src/generated/music.json`, RSS, and sitemap     |
+| `npm run build`         | Generate static assets and build `dist/` with Vite        |
 | `npm run preview`       | Serve the production `dist/` build locally                |
 | `npm run typecheck`     | `tsc --noEmit`                                            |
 | `npm run test:e2e`      | Playwright smoke test over routes (needs a build)         |
@@ -78,5 +81,7 @@ folder.
 
 ## Deploy
 
-`netlify.toml` configures the build (`npm run build`, Node 22) and publishes `dist/` as static
-files, with `public/_redirects` handling legacy redirects and SPA fallback routing.
+`netlify.toml` configures the build (`npm run build`, Node 22), publishes `dist/` as static files,
+and deploys `netlify/functions/` to serve `/api/posts`, `/api/post`, and `/api/gallery` from
+MongoDB Atlas. Set `MONGODB_URI` (and optionally `MONGODB_DB`, default `codegard1`) in Netlify's
+environment variables.

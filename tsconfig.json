@@ -17,6 +17,6 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "scripts", "vite.config.ts"],
+  "include": ["src", "scripts", "netlify/functions", "vite.config.ts"],
   "exclude": ["node_modules", "dist", "tests"]
 }

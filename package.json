@@ -19,6 +19,7 @@
   },
   "scripts": {
     "build:content": "tsx scripts/build-content.ts",
+    "seed:atlas": "tsx --env-file=.env scripts/seed-atlas.ts",
     "dev": "npm run build:content && vite",
     "build": "NODE_ENV=production npm run build:content && vite build",
     "preview": "vite preview --port 3200",
@@ -28,6 +29,7 @@
   },
   "dependencies": {
     "minisearch": "^7.2.0",
+    "mongodb": "^7.9.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.5.0"

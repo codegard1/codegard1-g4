@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useDocumentTitle } from "../components/Layout";
 import PostList from "../components/PostList";
-import { searchPosts } from "../data/content";
+import { useApi, type Post } from "../data/content";
 
 export default function SearchPage() {
   useDocumentTitle("Search Blog Posts");
@@ -14,7 +14,10 @@ export default function SearchPage() {
     setInput(query);
   }, [query]);
 
-  const results = query ? searchPosts(query) : [];
+  const { data, loading, error } = useApi<{ posts: Post[] }>(
+    query ? `/api/posts?q=${encodeURIComponent(query)}` : null
+  );
+  const results = data?.posts ?? [];
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -61,14 +64,20 @@ export default function SearchPage() {
         )}
       </form>
       {query ? (
-        <>
-          <p>
-            Found {results.length} matching post{results.length === 1 ? "" : "s"} for{" "}
-            <q>{query}</q>
-          </p>
-          <hr />
-          <PostList posts={results} />
-        </>
+        loading ? (
+          <p>Searching…</p>
+        ) : error ? (
+          <p>Search error: {error}</p>
+        ) : (
+          <>
+            <p>
+              Found {results.length} matching post{results.length === 1 ? "" : "s"} for{" "}
+              <q>{query}</q>
+            </p>
+            <hr />
+            <PostList posts={results} />
+          </>
+        )
       ) : (
         <p>Search results appear below.</p>
       )}

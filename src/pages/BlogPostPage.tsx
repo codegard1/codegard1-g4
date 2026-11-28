@@ -2,17 +2,26 @@ import { Link, useParams } from "react-router-dom";
 import Bio from "../components/Bio";
 import { useDocumentTitle } from "../components/Layout";
 import TagLinks from "../components/TagLinks";
-import { getAdjacentPosts, getPostBySlug } from "../data/content";
+import { useApi, type PostDetail } from "../data/content";
 import NotFoundPage from "./NotFoundPage";
+
+interface PostResponse {
+  post: PostDetail;
+  older: { slug: string; title: string } | null;
+  newer: { slug: string; title: string } | null;
+}
 
 export default function BlogPostPage() {
   const { slug } = useParams<{ slug: string }>();
-  const post = slug ? getPostBySlug(slug) : undefined;
-  useDocumentTitle(post?.title);
+  const { data, loading, error } = useApi<PostResponse>(
+    slug ? `/api/post?slug=${encodeURIComponent(slug)}` : null
+  );
+  useDocumentTitle(data?.post.title);
 
-  if (!post) return <NotFoundPage />;
+  if (loading) return <p>Loading post…</p>;
+  if (error || !data) return <NotFoundPage />;
 
-  const { older, newer } = getAdjacentPosts(post.slug);
+  const { post, older, newer } = data;
 
   return (
     <>

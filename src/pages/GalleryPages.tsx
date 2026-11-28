@@ -6,15 +6,19 @@ import { social } from "../config/site";
 import {
   galleryCollections,
   galleryInfo,
-  getGalleryCounts,
-  getGalleryPhotos,
   isGalleryCollection,
+  useApi,
+  type GalleryCollection,
+  type GalleryPhoto,
 } from "../data/content";
 import NotFoundPage from "./NotFoundPage";
 
 export function GalleryIndexPage() {
   useDocumentTitle("Gallery");
-  const counts = getGalleryCounts();
+  const { data, loading, error } = useApi<{ counts: Record<GalleryCollection, number> }>(
+    "/api/gallery"
+  );
+  const counts = data?.counts;
 
   return (
     <>
@@ -22,10 +26,13 @@ export function GalleryIndexPage() {
         <Link to="/gallery">Gallery</Link>
       </h2>
       <h4>Amateur Photography by Yours Truly</h4>
+      {loading && <p>Loading gallery counts…</p>}
+      {error && <p>Error loading gallery: {error}</p>}
       {galleryCollections.map((c) => (
         <h5 key={c}>
           <span aria-hidden="true">{galleryInfo[c].emoji}</span>&nbsp;
-          <Link to={`/gallery/${c}`}>{galleryInfo[c].name}</Link>&nbsp;({counts[c]})
+          <Link to={`/gallery/${c}`}>{galleryInfo[c].name}</Link>
+          {counts ? <>&nbsp;({counts[c]})</> : null}
         </h5>
       ))}
     </>
@@ -38,9 +45,13 @@ export function GalleryCollectionPage() {
   const info = valid ? galleryInfo[collection] : null;
   useDocumentTitle(info ? `Gallery: ${info.name}` : undefined);
 
+  const { data, loading, error } = useApi<{ photos: GalleryPhoto[] }>(
+    valid ? `/api/gallery?collection=${encodeURIComponent(collection)}` : null
+  );
+
   if (!valid || !info) return <NotFoundPage />;
 
-  const photos = getGalleryPhotos(collection);
+  const photos = data?.photos ?? [];
 
   return (
     <>
@@ -56,10 +67,18 @@ export function GalleryCollectionPage() {
       ) : (
         <p>{info.blurb}</p>
       )}
-      <p>
-        <small>{photos.length} photos</small>
-      </p>
-      <GalleryViewer photos={photos} />
+      {loading ? (
+        <p>Loading photos…</p>
+      ) : error ? (
+        <p>Error loading photos: {error}</p>
+      ) : (
+        <>
+          <p>
+            <small>{photos.length} photos</small>
+          </p>
+          <GalleryViewer photos={photos} />
+        </>
+      )}
     </>
   );
 }

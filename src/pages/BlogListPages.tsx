@@ -3,17 +3,22 @@ import { useDocumentTitle } from "../components/Layout";
 import PageButtons from "../components/PageButtons";
 import PostList from "../components/PostList";
 import TagLinks from "../components/TagLinks";
-import { getAllPosts, getAllTags, getPostsByTagSlug, getPostsPage } from "../data/content";
+import { computeTags, paginatePosts, useApi, type Post } from "../data/content";
 import NotFoundPage from "./NotFoundPage";
 
 export function BlogListPage() {
   const { page = "1" } = useParams<{ page: string }>();
   const valid = /^\d+$/.test(page);
   const current = valid ? Number(page) : 0;
-  const { posts, numPages } = getPostsPage(Math.max(1, current));
-  const isNotFound = !valid || current < 1 || current > numPages;
-  useDocumentTitle(isNotFound ? undefined : `Blog: Page ${current}`);
+  const { data, loading, error } = useApi<{ posts: Post[] }>("/api/posts");
 
+  const allPosts = data?.posts ?? [];
+  const { posts, numPages } = paginatePosts(allPosts, Math.max(1, current));
+  const isNotFound = !loading && (!valid || current < 1 || current > numPages);
+  useDocumentTitle(loading || isNotFound ? undefined : `Blog: Page ${current}`);
+
+  if (loading) return <p>Loading posts…</p>;
+  if (error) return <p>Error loading posts: {error}</p>;
   if (isNotFound) return <NotFoundPage />;
 
   return (
@@ -26,7 +31,12 @@ export function BlogListPage() {
 
 export function PostsIndexPage() {
   useDocumentTitle("All Blog Posts");
-  const posts = getAllPosts();
+  const { data, loading, error } = useApi<{ posts: Post[] }>("/api/posts");
+
+  if (loading) return <p>Loading posts…</p>;
+  if (error) return <p>Error loading posts: {error}</p>;
+
+  const posts = data?.posts ?? [];
 
   return (
     <>
@@ -68,7 +78,12 @@ export function PostsIndexPage() {
 
 export function TagsIndexPage() {
   useDocumentTitle("All Blog Post Tags");
-  const tags = getAllTags();
+  const { data, loading, error } = useApi<{ posts: Post[] }>("/api/posts");
+
+  if (loading) return <p>Loading tags…</p>;
+  if (error) return <p>Error loading tags: {error}</p>;
+
+  const tags = computeTags(data?.posts ?? []);
 
   return (
     <>
@@ -106,13 +121,20 @@ export function TagsIndexPage() {
 
 export function TagPostsPage() {
   const { tag } = useParams<{ tag: string }>();
-  const result = tag ? getPostsByTagSlug(tag) : null;
-  useDocumentTitle(result ? `Tags: ${result.tag}` : undefined);
+  const { data, loading, error } = useApi<{ posts: Post[] }>(
+    tag ? `/api/posts?tag=${encodeURIComponent(tag)}` : null
+  );
+  const posts = data?.posts ?? [];
+  const matchedTag = posts[0]?.tags.find(
+    (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-") === tag
+  ) ?? tag;
+  useDocumentTitle(posts.length > 0 ? `Tags: ${matchedTag}` : undefined);
 
-  if (!result) return <NotFoundPage />;
+  if (loading) return <p>Loading posts…</p>;
+  if (error) return <p>Error loading posts: {error}</p>;
+  if (posts.length === 0) return <NotFoundPage />;
 
-  const { posts } = result;
-  const header = `${posts.length} post${posts.length === 1 ? "" : "s"} tagged with "${result.tag}"`;
+  const header = `${posts.length} post${posts.length === 1 ? "" : "s"} tagged with "${matchedTag}"`;
 
   return (
     <>

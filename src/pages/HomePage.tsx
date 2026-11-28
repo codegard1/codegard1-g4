@@ -1,11 +1,16 @@
 import { Link } from "react-router-dom";
 import { useDocumentTitle } from "../components/Layout";
 import PostList from "../components/PostList";
-import { getPostsPage } from "../data/content";
+import { paginatePosts, useApi, type Post } from "../data/content";
 
 export default function HomePage() {
   useDocumentTitle();
-  const { posts } = getPostsPage(1);
+  const { data, loading, error } = useApi<{ posts: Post[] }>("/api/posts");
+
+  if (loading) return <p>Loading posts…</p>;
+  if (error) return <p>Error loading posts: {error}</p>;
+
+  const { posts } = paginatePosts(data?.posts ?? [], 1);
 
   if (posts.length === 0) {
     return <p>No blog posts found.</p>;

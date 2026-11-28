@@ -1,5 +1,5 @@
-import MiniSearch from "minisearch";
-import generated from "../generated/content.json";
+import { useEffect, useState } from "react";
+import musicReleases from "../generated/music.json";
 import { site } from "../config/site";
 import { kebabCase } from "../utils/format";
 
@@ -13,8 +13,10 @@ export interface Post {
   tags: string[];
   published: boolean;
   excerpt: string;
+}
+
+export interface PostDetail extends Post {
   html: string;
-  searchText: string;
 }
 
 export interface TagSummary {
@@ -73,48 +75,72 @@ export interface Release {
   tracks: { title: string; url: string | null }[];
 }
 
-const data = generated as {
-  posts: Post[];
-  galleries: Record<GalleryCollection, GalleryPhoto[]>;
-  releases: Release[];
-};
+export function useApi<T>(url: string | null): {
+  data: T | null;
+  loading: boolean;
+  error: string | null;
+} {
+  const [state, setState] = useState<{
+    data: T | null;
+    loading: boolean;
+    error: string | null;
+  }>({
+    data: null,
+    loading: url !== null,
+    error: null,
+  });
 
-export function getAllPosts(): Post[] {
-  return data.posts;
-}
+  useEffect(() => {
+    if (!url) {
+      setState({ data: null, loading: false, error: null });
+      return;
+    }
 
-export function getPostBySlug(slug: string): Post | undefined {
-  return data.posts.find((p) => p.slug === slug);
-}
+    const controller = new AbortController();
+    setState({ data: null, loading: true, error: null });
 
-export function getAdjacentPosts(slug: string): { older: Post | null; newer: Post | null } {
-  const index = data.posts.findIndex((p) => p.slug === slug);
-  if (index === -1) return { older: null, newer: null };
-  return {
-    newer: index > 0 ? data.posts[index - 1] : null,
-    older: index < data.posts.length - 1 ? data.posts[index + 1] : null,
-  };
-}
+    fetch(url, { signal: controller.signal })
+      .then(async (res) => {
+        const json = await res.json();
+        if (!res.ok) {
+          throw new Error(json?.error || `Request failed (${res.status})`);
+        }
+        return json as T;
+      })
+      .then((data) => {
+        setState({ data, loading: false, error: null });
+      })
+      .catch((err) => {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setState({
+          data: null,
+          loading: false,
+          error: err instanceof Error ? err.message : "Failed to load data",
+        });
+      });
 
-export function getPageCount(totalPosts: number): number {
-  return Math.max(1, Math.ceil(totalPosts / site.postsPerPage));
-}
+    return () => controller.abort();
+  }, [url]);
 
-export function getPostsPage(page: number): { posts: Post[]; numPages: number } {
-  const numPages = getPageCount(data.posts.length);
-  const start = (page - 1) * site.postsPerPage;
-  return { posts: data.posts.slice(start, start + site.postsPerPage), numPages };
+  return state;
 }
 
 export function tagSlug(tag: string): string {
   return kebabCase(tag);
 }
 
-let cachedTags: TagSummary[] | null = null;
-export function getAllTags(): TagSummary[] {
-  if (cachedTags) return cachedTags;
+export function paginatePosts(
+  posts: Post[],
+  page: number
+): { posts: Post[]; numPages: number } {
+  const numPages = Math.max(1, Math.ceil(posts.length / site.postsPerPage));
+  const start = (page - 1) * site.postsPerPage;
+  return { posts: posts.slice(start, start + site.postsPerPage), numPages };
+}
+
+export function computeTags(posts: Post[]): TagSummary[] {
   const map = new Map<string, TagSummary>();
-  for (const post of data.posts) {
+  for (const post of posts) {
     for (const tag of post.tags) {
       const existing = map.get(tag);
       if (existing) {
@@ -124,68 +150,13 @@ export function getAllTags(): TagSummary[] {
       }
     }
   }
-  cachedTags = [...map.values()].sort((a, b) => a.tag.localeCompare(b.tag));
-  return cachedTags;
-}
-
-export function getPostsByTagSlug(slug: string): { tag: string; posts: Post[] } | null {
-  const match = getAllTags().find((t) => t.slug === slug);
-  if (!match) return null;
-  return {
-    tag: match.tag,
-    posts: data.posts.filter((p) => p.tags.includes(match.tag)),
-  };
-}
-
-let searchIndex: MiniSearch<{ slug: string; title: string; tags: string; excerpt: string; searchText: string }> | null =
-  null;
-
-export function searchPosts(query: string): Post[] {
-  const q = query.trim();
-  if (!q) return [];
-  if (!searchIndex) {
-    searchIndex = new MiniSearch({
-      idField: "slug",
-      fields: ["title", "tags", "excerpt", "searchText"],
-      searchOptions: {
-        boost: { title: 4, tags: 3, excerpt: 2 },
-        prefix: true,
-        fuzzy: 0.15,
-      },
-    });
-    searchIndex.addAll(
-      data.posts.map((p) => ({
-        slug: p.slug,
-        title: p.title,
-        tags: p.tags.join(" "),
-        excerpt: p.excerpt,
-        searchText: p.searchText,
-      }))
-    );
-  }
-  const bySlug = new Map(data.posts.map((p) => [p.slug, p]));
-  return searchIndex
-    .search(q)
-    .map((r) => bySlug.get(r.id as string))
-    .filter((p): p is Post => p !== undefined);
+  return [...map.values()].sort((a, b) => a.tag.localeCompare(b.tag));
 }
 
 export function isGalleryCollection(value: string): value is GalleryCollection {
   return (galleryCollections as readonly string[]).includes(value);
 }
 
-export function getGalleryPhotos(collection: GalleryCollection): GalleryPhoto[] {
-  return data.galleries[collection] ?? [];
-}
-
-export function getGalleryCounts(): Record<GalleryCollection, number> {
-  return {
-    instagram: data.galleries.instagram.length,
-    microscope: data.galleries.microscope.length,
-    shoes: data.galleries.shoes.length,
-  };
-}
-
 export function getReleases(): Release[] {
-  return data.releases;
+  return musicReleases as Release[];
 }
