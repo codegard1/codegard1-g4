@@ -698,6 +698,26 @@ figure[data-rehype-pretty-code-figure] > pre {
   margin-bottom: var(--spacing-8);
 }
 
+.blackjack-preview {
+  display: block;
+  max-width: 960px;
+  margin-bottom: var(--spacing-8);
+}
+
+.blackjack-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  border: 1px solid var(--color-accent);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  transition: box-shadow 0.15s ease;
+}
+
+.blackjack-preview:is(:hover, :focus-visible) img {
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.22);
+}
+
 /* Music releases */
 
 .release-list {

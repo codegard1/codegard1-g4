@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import ExternalLink from "@/components/ExternalLink";
 import { site } from "@/lib/site";
 
@@ -22,13 +23,25 @@ export default function BlackjackPage() {
         it still looks fairly presentable.
       </p>
       <p>
-        <ExternalLink href={site.blackjackRepoUrl}>Here&apos;s the github repo.</ExternalLink>
+        <ExternalLink href={site.blackjackUrl}>Launch the Blackjack app →</ExternalLink>
         <br />
-        <ExternalLink href={site.blackjackUrl}>Open the app full-screen.</ExternalLink>
+        <ExternalLink href={site.blackjackRepoUrl}>Here&apos;s the github repo.</ExternalLink>
       </p>
-      <div className="iframe-wrapper">
-        <iframe title="Blackjack" src={site.blackjackUrl} width="100%" height="800"></iframe>
-      </div>
+      <ExternalLink
+        href={site.blackjackUrl}
+        className="blackjack-preview"
+        aria-label="Launch Chris's Blackjack in a new tab"
+      >
+        <Image
+          src="/images/blackjack.png"
+          alt="Screenshot of Chris's Blackjack table in play"
+          width={2137}
+          height={1097}
+          sizes="(max-width: 1100px) 86vw, 960px"
+          quality={80}
+          priority
+        />
+      </ExternalLink>
     </>
   );
 }
