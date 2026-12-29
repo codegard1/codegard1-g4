@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import TagLinks from "@/components/TagLinks";
-import { getAllPosts } from "@/lib/posts";
+import { getAllPosts, includeDrafts } from "@/lib/posts";
 
 export const metadata: Metadata = {
   title: "All Blog Posts",
@@ -23,7 +23,7 @@ export default async function PostsPage() {
             <th scope="col" className="nowrap">
               Date
             </th>
-            <th scope="col">Published</th>
+            {includeDrafts && <th scope="col">Published</th>}
             <th scope="col">Tags</th>
           </tr>
         </thead>
@@ -36,7 +36,7 @@ export default async function PostsPage() {
               <td className="nowrap">
                 <time dateTime={post.dateIso}>{post.dateIso}</time>
               </td>
-              <td>{post.published ? "Yes" : "No"}</td>
+              {includeDrafts && <td>{post.published ? "Yes" : "No"}</td>}
               <td>
                 <TagLinks tags={post.tags} />
               </td>

@@ -32,3 +32,7 @@ export function formatLongDate(date: Date): string {
 export function formatIsoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
+
+export function tagSlug(tag: string): string {
+  return kebabCase(tag);
+}

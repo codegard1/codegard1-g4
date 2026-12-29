@@ -2,3 +2,4 @@ node_modules
 .next
 public
 package-lock.json
+content/data/search-index.json

@@ -2,24 +2,27 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
 import { cache } from "react";
-import { markdownToExcerpt, renderMarkdown } from "./markdown";
-import { formatIsoDate, formatLongDate, kebabCase, parseDate } from "./format";
-import { site } from "./site";
+import { markdownToExcerpt, renderMarkdown } from "./markdown.ts";
+import { formatIsoDate, formatLongDate, parseDate, tagSlug } from "./format.ts";
+import { site } from "./site.ts";
 
 const BLOG_DIR = path.join(process.cwd(), "content", "blog");
 const EXCERPT_LENGTH = 300;
 
-export interface Post {
+export interface PostSummary {
   /** URL slug; posts live at the site root, e.g. /site-status */
   slug: string;
   title: string;
   description?: string;
-  date: Date;
   dateLong: string;
   dateIso: string;
   tags: string[];
   published: boolean;
   excerpt: string;
+}
+
+export interface Post extends PostSummary {
+  date: Date;
   /** Public base path for the post's colocated images */
   assetBase: string;
   /** Raw markdown body */
@@ -44,7 +47,16 @@ interface Frontmatter {
 function normalizeTags(tags: Frontmatter["tags"]): string[] {
   if (!tags) return [];
   const list = Array.isArray(tags) ? tags : [tags];
-  return [...new Set(list.map((t) => String(t).trim()).filter(Boolean))];
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const raw of list) {
+    const trimmed = String(raw).trim();
+    const slug = tagSlug(trimmed);
+    if (!trimmed || !slug || seen.has(slug)) continue;
+    seen.add(slug);
+    result.push(trimmed);
+  }
+  return result;
 }
 
 /** Drafts are hidden in production builds and shown during local development. */
@@ -88,9 +100,10 @@ const loadAllPosts = cache(async (): Promise<Post[]> => {
 });
 
 /** All visible posts, newest first. */
-export async function getAllPosts(): Promise<Post[]> {
+export async function getAllPosts(options: { includeDrafts?: boolean } = {}): Promise<Post[]> {
+  const showDrafts = options.includeDrafts ?? includeDrafts;
   const posts = await loadAllPosts();
-  return includeDrafts ? posts : posts.filter((p) => p.published);
+  return showDrafts ? posts : posts.filter((p) => p.published);
 }
 
 export async function getPostBySlug(slug: string): Promise<Post | null> {
@@ -126,24 +139,26 @@ export async function getPostsPage(page: number): Promise<{ posts: Post[]; numPa
   return { posts: all.slice(start, start + site.postsPerPage), numPages };
 }
 
-export function tagSlug(tag: string): string {
-  return kebabCase(tag);
-}
+export { tagSlug };
 
 export async function getAllTags(): Promise<TagSummary[]> {
   const posts = await getAllPosts();
   const map = new Map<string, TagSummary>();
   for (const post of posts) {
     for (const tag of post.tags) {
-      const existing = map.get(tag);
+      const slug = tagSlug(tag);
+      if (!slug) continue;
+      const existing = map.get(slug);
       if (existing) {
         existing.count += 1;
       } else {
-        map.set(tag, { tag, slug: tagSlug(tag), count: 1, lastPostDate: post.dateIso });
+        map.set(slug, { tag, slug, count: 1, lastPostDate: post.dateIso });
       }
     }
   }
-  return [...map.values()].sort((a, b) => a.tag.localeCompare(b.tag));
+  return [...map.values()].sort((a, b) =>
+    a.tag.localeCompare(b.tag, undefined, { sensitivity: "base" })
+  );
 }
 
 export async function getPostsByTagSlug(
@@ -152,6 +167,6 @@ export async function getPostsByTagSlug(
   const tags = await getAllTags();
   const match = tags.find((t) => t.slug === slug);
   if (!match) return null;
-  const posts = (await getAllPosts()).filter((p) => p.tags.includes(match.tag));
+  const posts = (await getAllPosts()).filter((p) => p.tags.some((t) => tagSlug(t) === slug));
   return { tag: match.tag, posts };
 }

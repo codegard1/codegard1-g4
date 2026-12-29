@@ -1,8 +1,6 @@
 /* CSS Custom Properties Definitions */
 
 :root {
-  --maxWidth-2xl: 42rem;
-  --maxWidth-wrapper: var(--maxWidth-2xl);
   --spacing-0: 0;
   --spacing-1: 0.25rem;
   --spacing-2: 0.5rem;
@@ -628,6 +626,7 @@ figure[data-rehype-pretty-code-figure] > pre {
 }
 
 .lightbox {
+  margin: auto;
   border: 0;
   padding: 0;
   background: transparent;

@@ -1,8 +1,8 @@
 import Link from "next/link";
-import type { Post } from "@/lib/posts";
+import type { PostSummary } from "@/lib/posts";
 import TagLinks from "./TagLinks";
 
-export default function PostList({ posts }: { posts: Post[] }) {
+export default function PostList({ posts }: { posts: PostSummary[] }) {
   return (
     <ol className="post-list">
       {posts.map((post) => (

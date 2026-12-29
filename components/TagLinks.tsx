@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { tagSlug } from "@/lib/posts";
+import { tagSlug } from "@/lib/format";
 
 export default function TagLinks({ tags }: { tags: string[] }) {
   if (tags.length === 0) return null;

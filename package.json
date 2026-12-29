@@ -17,8 +17,9 @@
     "node": ">=26"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node --no-warnings scripts/build-search-index.ts --drafts && next dev",
+    "build:search": "node --no-warnings scripts/build-search-index.ts",
+    "build": "npm run build:search && next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

@@ -6,6 +6,7 @@ node_modules/
 out/
 next-env.d.ts
 *.tsbuildinfo
+content/data/search-index.json
 
 # netlify
 .netlify/
