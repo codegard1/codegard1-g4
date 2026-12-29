@@ -3,7 +3,7 @@
   publish = ".next"
 
 [build.environment]
-  NODE_VERSION = "22"
+  NODE_VERSION = "26"
 
 # The Netlify Next.js runtime (@netlify/plugin-nextjs) is installed
 # automatically for Next.js sites; it serves the App Router with SSR,

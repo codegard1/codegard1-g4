@@ -99,7 +99,9 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
 }
 
 /** Previous (older) and next (newer) posts relative to `slug`. */
-export async function getAdjacentPosts(slug: string): Promise<{ older: Post | null; newer: Post | null }> {
+export async function getAdjacentPosts(
+  slug: string
+): Promise<{ older: Post | null; newer: Post | null }> {
   const posts = await getAllPosts();
   const index = posts.findIndex((p) => p.slug === slug);
   if (index === -1) return { older: null, newer: null };
@@ -144,7 +146,9 @@ export async function getAllTags(): Promise<TagSummary[]> {
   return [...map.values()].sort((a, b) => a.tag.localeCompare(b.tag));
 }
 
-export async function getPostsByTagSlug(slug: string): Promise<{ tag: string; posts: Post[] } | null> {
+export async function getPostsByTagSlug(
+  slug: string
+): Promise<{ tag: string; posts: Post[] } | null> {
   const tags = await getAllTags();
   const match = tags.find((t) => t.slug === slug);
   if (!match) return null;

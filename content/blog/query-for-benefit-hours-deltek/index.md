@@ -1,6 +1,6 @@
 ---
 title: "Query for Benefit Hours in Deltek Vision"
-tags: ["sql","deltek","vision"]
+tags: ["sql", "deltek", "vision"]
 published: true
 date: "2021-05-14"
 ---
@@ -10,44 +10,54 @@ date: "2021-05-14"
 This page contains notes on retrieving Benefit (PTO) hours directly from the Vision database (Using Deltek Vision 7 on-prem).
 
 # Vision Tables
+
 This query makes use of the following tables in `dbo.[Vision]`
+
 - `[EMAccrualDetail]`
 - `[EMAccrual]`
 - `[EM]`
 - `[CFGAccrualScheduleDetail]`
 
-# Calculations 
+# Calculations
 
 ## Quantum
+
 - Weekly rate for PTO accrual, which is a certain number of hours per year divided by 52. Each employee has either a custom accrual rate (stored in `[CFGAccrualScheduleDetail].[HoursPerYear]`) or follows a PTO Accrual Schedule (stored in [EMAccrual].[ScheduleID]).
 
 ## Sum of Earned
+
 - Sum of all earned hours for years previous
 
 ## Sum of Taken
+
 - Sum of all hours taken in years previous
 
-## Starting Balance 
+## Starting Balance
+
 - One week's earned hours, plus the sum of Earned hours for all years previous, minus the sum of all hours taken for years previous.
 
 ## Current Balance
+
 - The sum of Starting Balance and hours earned for the current year, minus the sum of hours taken for the current year.
 
 ## Earned for Current Year
+
 - The sum of hours earned for the current year, minus one week's earned hours
 
 ## Taken for Current Year
+
 - The sum of hours taken for the current year
 
 # SQL Query
-This has not been tested with a wide variety of different users (with different accrual schedules) but it does produce the same numbers as Deltek does (for me, at least). 
+
+This has not been tested with a wide variety of different users (with different accrual schedules) but it does produce the same numbers as Deltek does (for me, at least).
 
 ```sql
 USE Vision;
 GO
 
 -- Declare variables
-DECLARE 
+DECLARE
     @CurrentUser nvarchar(255),
     @CurrentYear int,
     @EarnedForCurrentYear float,
@@ -58,19 +68,19 @@ DECLARE
     @StartingBalance float,
     @Quantum float;
 
---  Set the current user by email address 
+--  Set the current user by email address
 SET @CurrentUser = 'chris@contoso.com';
 
 -- Get the current year from current date
 SET @CurrentYear = YEAR( GETDATE() );
 
 -- Number of hours earned per week, determined by the PTO ScheduleID in [EMAccrual]
--- Hours Per Year is stored in [CFGAccrualScheduleDetail].HoursPerYear if the employee 
--- uses a standard rate. Otherwise the number of hours per year is recorded in 
--- [EMAccrual].[HoursPerYear]. Since only one of these is ever used (the other is NULL or 
+-- Hours Per Year is stored in [CFGAccrualScheduleDetail].HoursPerYear if the employee
+-- uses a standard rate. Otherwise the number of hours per year is recorded in
+-- [EMAccrual].[HoursPerYear]. Since only one of these is ever used (the other is NULL or
 -- zero), adding them  together produces a valid result.
 SET @Quantum = (
-    SELECT 
+    SELECT
         [EMAccrual].[HoursPerYear] + [CFGAccrualScheduleDetail].HoursPerYear
     FROM dbo.[EMAccrual]
         LEFT JOIN [CFGAccrualScheduleDetail]
@@ -112,7 +122,7 @@ SET @EarnedForCurrentYear = (
     FROM
         [EMAccrualDetail]
         LEFT JOIN dbo.EM ON [EM].[Employee] = [EMAccrualDetail].[Employee]
-    WHERE 
+    WHERE
         LEFT([EMAccrualDetail].[Period], 4) = @CurrentYear
         AND [EMAccrualDetail].[Code] = 'PTO'
         AND [EM].[Email] = @CurrentUser
@@ -155,6 +165,7 @@ SELECT
 ```
 
 ## Query Results
-|Starting Balance	| Current Year Earned	|Current Year Taken	|Current Balance	|Sum of Earned	|Sum of Taken|
-|-----|-----|-----|-----|-----|-----|
-|57.66|154.98|96|116.64|232.47|178.5|
+
+| Starting Balance | Current Year Earned | Current Year Taken | Current Balance | Sum of Earned | Sum of Taken |
+| ---------------- | ------------------- | ------------------ | --------------- | ------------- | ------------ |
+| 57.66            | 154.98              | 96                 | 116.64          | 232.47        | 178.5        |

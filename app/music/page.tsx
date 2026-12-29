@@ -61,7 +61,9 @@ export default async function MusicPage() {
               />
             )}
             <div className="release-info">
-              <strong>{r.url ? <ExternalLink href={r.url}>{r.title}</ExternalLink> : r.title}</strong>
+              <strong>
+                {r.url ? <ExternalLink href={r.url}>{r.title}</ExternalLink> : r.title}
+              </strong>
               <br />
               <small>
                 {r.artist}

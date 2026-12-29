@@ -1,6 +1,6 @@
 ---
 title: "12.11.21: New Work in Progress"
-tags: ["music","soundcloud","fruityloops","images"]
+tags: ["music", "soundcloud", "fruityloops", "images"]
 published: true
 date: "2021-12-14"
 ---

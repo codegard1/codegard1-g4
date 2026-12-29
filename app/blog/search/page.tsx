@@ -40,8 +40,7 @@ export default async function SearchPage({
       {query ? (
         <>
           <p>
-            Found {results.length} matching post{results.length === 1 ? "" : "s"} for{" "}
-            <q>{query}</q>
+            Found {results.length} matching post{results.length === 1 ? "" : "s"} for <q>{query}</q>
           </p>
           <hr />
           <PostList posts={results} />

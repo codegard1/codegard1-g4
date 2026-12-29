@@ -1,11 +1,12 @@
 ---
 title: "Combine Rows into a Delimited List with Excel"
-tags: ["excel","powerquery"]
+tags: ["excel", "powerquery"]
 published: true
 date: "2022-01-05"
 ---
 
 # Objective
+
 Let’s say we’ve exported data from our accounting system. Rather than displaying one row for each record, our system uses many rows for each order. Plus, the orders have a variable number of rows. In other words, some orders have 4 rows while others have 3 and so on. This is illustrated below:
 
 ![20180531a.png](./20180531a-1291151a-79bd-4f6b-8803-eac718c4aa2a.png)
@@ -21,11 +22,12 @@ Here are the steps:
 - Create our basic query
 - Do a few transformations
 - Return the data to our worksheet
-Let’s get to it.
+  Let’s get to it.
 
 _Note: The steps below are presented with Excel for Windows 2016. If you are using a different version of Excel, please note that the features presented may not be available or you may need to download and install the Power Query Add-in._
 
 # Create our basic query
+
 First, we need to get our data table from our worksheet into Power Query. So, we select any cell in the table and click Data > From Table/Range. And, just like that, we have our data loaded into the Power Query window, as shown below.
 
 ![20180531c.png](./20180531c-ebdfc6d3-87dc-4ef9-8c38-cd467959368b.png)
@@ -33,6 +35,7 @@ First, we need to get our data table from our worksheet into Power Query. So, we
 Now the fun begins 🙂
 
 # Do a few transformations
+
 In this case, we want to retain both the Attribute and Value text, so, we’ll combine them into a single column and use a colon : delimiter. We do this by selecting both the Attribute and Value columns at the same time (Ctrl + click) and then select Transform > Merge Columns. The Merge Columns dialog is displayed, we pick the colon Separator and set the new combined column name to Merged, as shown below.
 
 ![20180531d.png](./20180531d-9dfa6de9-841f-4f4e-a537-993523ffbd4f.png)

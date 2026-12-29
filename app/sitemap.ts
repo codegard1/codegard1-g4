@@ -29,7 +29,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const pageRoutes: MetadataRoute.Sitemap = Array.from(
     { length: getPageCount(posts.length) },
-    (_, i) => ({ url: url(`/blog/${i + 1}`), lastModified: latest, changeFrequency: "weekly", priority: 0.5 })
+    (_, i) => ({
+      url: url(`/blog/${i + 1}`),
+      lastModified: latest,
+      changeFrequency: "weekly",
+      priority: 0.5,
+    })
   );
 
   const postRoutes: MetadataRoute.Sitemap = posts.map((p) => ({

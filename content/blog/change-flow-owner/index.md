@@ -1,11 +1,11 @@
 ---
 title: "Change the owner of a Power Automate workflow using PowerShell"
-tags: ["powerautomate","powerplatform","m365"]
+tags: ["powerautomate", "powerplatform", "m365"]
 published: true
 date: "2022-01-10"
 ---
 
-You can change the owner of a Flow if you are the creator of the Flow or if you have Global Admin privileges in the tenant. 
+You can change the owner of a Flow if you are the creator of the Flow or if you have Global Admin privileges in the tenant.
 
 ```powershell
 # First, install the `AzureAd` module if it's not already installed. Otherwise, Import it
@@ -25,6 +25,7 @@ Get-AdminFlow -CreatedBy $uid
 ```
 
 Sample Output:
+
 ```
 FlowName         : 5846ebb0-0000-0000-0000-f5564aefdf9b
 Enabled          : True
@@ -45,7 +46,7 @@ Copy the `Environment` and `FlowName` properties to variables.
 
 ```powershell
 # Set the owner of the flow to the given user
-Set-AdminFlowOwnerRole ` 
+Set-AdminFlowOwnerRole `
   -EnvironmentName $EnvironmentName `
   -FlowName $FlowName `
   -RoleName CanEdit `
@@ -53,7 +54,7 @@ Set-AdminFlowOwnerRole `
   -PrincipalObjectID $uid
 ```
 
-Also, you can use PowerShell to disable or enable flows, which can help if the above commands do not work as expected. 
+Also, you can use PowerShell to disable or enable flows, which can help if the above commands do not work as expected.
 
 ```powershell
 # Disable a flow

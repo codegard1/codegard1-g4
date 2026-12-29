@@ -3,7 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ExternalLink from "@/components/ExternalLink";
 import Gallery from "@/components/Gallery";
-import { galleryCollections, galleryInfo, getGalleryPhotos, isGalleryCollection } from "@/lib/gallery";
+import {
+  galleryCollections,
+  galleryInfo,
+  getGalleryPhotos,
+  isGalleryCollection,
+} from "@/lib/gallery";
 import { social } from "@/lib/site";
 
 export const dynamicParams = false;
