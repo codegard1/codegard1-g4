@@ -48,15 +48,7 @@ Use the output from **Get Response Details** as a sample to generate the schema 
       },
       "uploadSessionUrl": {}
     },
-    "required": [
-      "name",
-      "link",
-      "id",
-      "size",
-      "referenceId",
-      "driveId",
-      "status"
-    ]
+    "required": ["name", "link", "id", "size", "referenceId", "driveId", "status"]
   }
 }
 ```
