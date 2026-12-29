@@ -37,9 +37,6 @@ export const metadata: Metadata = {
     title: site.title,
     description: site.description,
   },
-  alternates: {
-    types: { "application/rss+xml": `${site.url}/rss.xml` },
-  },
 };
 
 export const viewport: Viewport = {

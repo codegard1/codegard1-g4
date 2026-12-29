@@ -28,7 +28,6 @@ const staticRoutes = [
   "/music",
   "/blackjack",
   "/contact",
-  "/rss.xml",
   "/sitemap.xml",
   "/robots.txt",
   "/manifest.webmanifest",

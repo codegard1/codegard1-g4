@@ -27,7 +27,6 @@
   },
   "dependencies": {
     "@next/third-parties": "16.5.3",
-    "feed": "6.0.0",
     "gray-matter": "4.0.3",
     "minisearch": "7.3.0",
     "next": "16.5.3",

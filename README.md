@@ -62,18 +62,18 @@ folder.
 
 ## Routes
 
-| Route                                                              | Description                             |
-| ------------------------------------------------------------------ | --------------------------------------- |
-| `/`                                                                | Seven most recent posts                 |
-| `/<slug>`                                                          | A blog post                             |
-| `/blog/<n>`                                                        | Paginated post list (`/blog` redirects) |
-| `/blog/posts`                                                      | All posts                               |
-| `/blog/tags`                                                       | All tags                                |
-| `/blog/tags/<tag>`                                                 | Posts with a tag                        |
-| `/blog/search?q=`                                                  | Server-rendered full-text search        |
-| `/gallery/<collection>`                                            | Photo galleries                         |
-| `/music`, `/blackjack`, `/contact`                                 | Static pages                            |
-| `/rss.xml`, `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest` | Generated                               |
+| Route                                                  | Description                             |
+| ------------------------------------------------------ | --------------------------------------- |
+| `/`                                                    | Seven most recent posts                 |
+| `/<slug>`                                              | A blog post                             |
+| `/blog/<n>`                                            | Paginated post list (`/blog` redirects) |
+| `/blog/posts`                                          | All posts                               |
+| `/blog/tags`                                           | All tags                                |
+| `/blog/tags/<tag>`                                     | Posts with a tag                        |
+| `/blog/search?q=`                                      | Server-rendered full-text search        |
+| `/gallery/<collection>`                                | Photo galleries                         |
+| `/music`, `/blackjack`, `/contact`                     | Static pages                            |
+| `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest` | Generated                               |
 
 ## Deploy
 
